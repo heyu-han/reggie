@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瑞吉外卖 · 员工注册</title>
+    <style>
+        :root { --orange:#ff7a18; --gold:#f6b93b; --deep:#2b1a12; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #fff7ec, #ffe8c7);
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px;
+        }
+        .wrap {
+            width: 100%; max-width: 960px; min-height: 600px;
+            display: flex; border-radius: 26px; overflow: hidden;
+            box-shadow: 0 30px 80px rgba(180, 90, 20, .25); background: #fff;
+        }
+        .hero {
+            flex: 1.15; color: #fff; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 40px 32px;
+            text-align: center; position: relative; overflow: hidden;
+            background: linear-gradient(160deg, #ff9a3d 0%, #ff7a18 45%, #e8581f 100%);
+        }
+        .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.12); }
+        .hero::before { width: 280px; height: 280px; top: -90px; right: -70px; }
+        .hero::after { width: 240px; height: 240px; bottom: -80px; left: -80px; }
+        .hero-img {
+            width: 72%; max-width: 320px; margin-bottom: 10px; position: relative; z-index: 1;
+            filter: drop-shadow(0 14px 26px rgba(0,0,0,.16));
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .hero h1 { font-size: 34px; letter-spacing: 3px; margin-bottom: 10px; position: relative; z-index: 1; text-shadow: 0 2px 10px rgba(0,0,0,.18); }
+        .hero p { font-size: 15px; opacity: .96; position: relative; z-index: 1; }
+        .panel { flex: 1; display: flex; align-items: center; justify-content: center; padding: 44px 44px; background: #fff; }
+        .card { width: 100%; max-width: 360px; }
+        .card h2 { font-size: 26px; color: var(--deep); margin-bottom: 6px; }
+        .card .sub { color: #a0a0a0; font-size: 13px; margin-bottom: 24px; }
+        .field { position: relative; margin-bottom: 14px; }
+        .field svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: #c9a16a; pointer-events: none; }
+        .field input {
+            width: 100%; height: 50px; border: 1.5px solid #eee; border-radius: 12px;
+            padding: 0 16px 0 46px; font-size: 14px; outline: none; transition: .2s; background: #fbfaf7; color: #333;
+        }
+        .field input:focus { border-color: var(--gold); background: #fff; box-shadow: 0 0 0 4px rgba(246,185,59,.15); }
+        .hint { color: #b8b8b8; font-size: 12px; margin: -6px 2px 14px; line-height: 1.6; }
+        .captcha-row { display: flex; gap: 10px; }
+        .captcha-row .field { flex: 1; }
+        .captcha-row .cap-btn {
+            width: 118px; height: 50px; border: none; border-radius: 12px; flex-shrink: 0;
+            background: #2b1a12; color: #fff; cursor: pointer; font-size: 13px; transition: .2s;
+        }
+        .captcha-row .cap-btn:disabled { background: #c9c2b8; cursor: not-allowed; }
+        .btn {
+            width: 100%; height: 52px; border: none; border-radius: 12px; margin-top: 8px;
+            background: linear-gradient(135deg, #f6b93b, #ff7a18); color: #fff; font-size: 16px;
+            cursor: pointer; transition: .2s; box-shadow: 0 10px 22px rgba(255,122,24,.35); letter-spacing: 2px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(255,122,24,.45); }
+        .btn:active { transform: translateY(0); }
+        .msg { color: #e74c3c; font-size: 13px; margin-top: 12px; min-height: 18px; text-align: center; }
+        .tip { color: #2e7d32; font-size: 13px; margin-top: 2px; min-height: 18px; text-align: center; }
+        .links { text-align: center; margin-top: 18px; font-size: 13px; color: #999; }
+        .links a { color: #ff7a18; text-decoration: none; font-weight: 600; }
+        @media (max-width: 720px) { .hero { display: none; } .panel { padding: 36px 24px; } }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <aside class="hero">
+        <img class="hero-img" src="/backend/images/login-hero.svg" alt="瑞吉外卖">
+        <h1>瑞吉外卖</h1>
+        <p>注册一个账号，开启美味之旅</p>
+    </aside>
+    <main class="panel">
+        <div class="card">
+            <h2>创建账号 🍽️</h2>
+            <div class="sub">使用手机号注册</div>
+            <form id="regForm">
+                <div class="field">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <input type="text" id="phone" placeholder="手机号（11位）" maxlength="11" autocomplete="tel">
+                </div>
+                <div class="field">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <input type="password" id="password" placeholder="密码" autocomplete="new-password">
+                </div>
+                <div class="hint">密码规则：不少于8位，且必须同时包含大写字母、小写字母和特殊字符。</div>
+                <div class="captcha-row">
+                    <div class="field">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-5 3.8 1.9 5.7L12 16l-4.9 3.5L9 13.8 4 10l6.1-1.2z"/></svg>
+                        <input type="text" id="code" placeholder="验证码" maxlength="8">
+                    </div>
+                    <button type="button" class="cap-btn" id="captchaBtn">获取验证码</button>
+                </div>
+                <div class="tip" id="tip"></div>
+                <button type="submit" class="btn">注 册</button>
+                <div class="msg" id="msg"></div>
+            </form>
+            <div class="links">已有账号？<a href="login.html">返回登录</a></div>
+        </div>
+    </main>
+</div>
+<script>
+    document.getElementById('captchaBtn').addEventListener('click', async function () {
+        var phone = document.getElementById('phone').value;
+        var tip = document.getElementById('tip');
+        var msg = document.getElementById('msg');
+        msg.textContent = '';
+        if (!/^1\d{10}$/.test(phone)) {
+            msg.textContent = '请先输入正确的11位手机号';
+            return;
+        }
+        try {
+            var resp = await fetch('/employee/captcha?phone=' + encodeURIComponent(phone));
+            var result = await resp.json();
+            if (result.code === 1) {
+                tip.textContent = '验证码已发送，请到后端控制台日志查看验证码';
+                var left = 60;
+                var btn = document.getElementById('captchaBtn');
+                btn.disabled = true;
+                var timer = setInterval(function () {
+                    left--;
+                    btn.textContent = left + 's';
+                    if (left <= 0) {
+                        clearInterval(timer);
+                        btn.disabled = false;
+                        btn.textContent = '获取验证码';
+                    }
+                }, 1000);
+            } else {
+                msg.textContent = result.msg || '获取验证码失败';
+            }
+        } catch (err) {
+            msg.textContent = '请求失败，请检查服务是否启动';
+        }
+    });
+
+    document.getElementById('regForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var phone = document.getElementById('phone').value;
+        var password = document.getElementById('password').value;
+        var code = document.getElementById('code').value;
+        var msg = document.getElementById('msg');
+        msg.textContent = '';
+
+        if (!/^1\d{10}$/.test(phone)) {
+            msg.textContent = '请输入正确的11位手机号';
+            return;
+        }
+        if (!password) {
+            msg.textContent = '请输入密码';
+            return;
+        }
+        if (!code) {
+            msg.textContent = '请输入验证码';
+            return;
+        }
+        try {
+            var resp = await fetch('/employee/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: phone, password: password, code: code })
+            });
+            var result = await resp.json();
+            if (result.code === 1) {
+                alert('注册成功，请登录');
+                window.location.href = 'login.html';
+            } else {
+                msg.textContent = result.msg || '注册失败';
+            }
+        } catch (err) {
+            msg.textContent = '请求失败，请检查服务是否启动';
+        }
+    });
+</script>
+</body>
+</html>

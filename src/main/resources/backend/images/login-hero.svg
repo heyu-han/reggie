@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF4DF"/>
+      <stop offset="1" stop-color="#FFE3B6"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF8A3D"/>
+      <stop offset="1" stop-color="#E8581F"/>
+    </linearGradient>
+    <linearGradient id="soup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE9B4"/>
+      <stop offset="1" stop-color="#F5C470"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="260" cy="260" r="248" fill="url(#bg)"/>
+  <circle cx="260" cy="260" r="198" fill="#FFEBC8" opacity="0.65"/>
+
+  <!-- steam -->
+  <g fill="none" stroke="#F5A623" stroke-linecap="round" stroke-width="10" opacity="0.6">
+    <path d="M198 118 q-14 -26 0 -52 q14 -26 0 -52"/>
+    <path d="M260 106 q-14 -30 0 -60 q14 -30 0 -60"/>
+    <path d="M322 122 q-14 -26 0 -52 q14 -26 0 -52"/>
+  </g>
+
+  <!-- bowl -->
+  <path d="M128 342 q0 86 132 86 q132 0 132 -86 z" fill="url(#bowl)"/>
+  <path d="M128 342 q0 12 132 12 q132 0 132 -12" fill="#C94418" opacity="0.5"/>
+  <ellipse cx="260" cy="342" rx="132" ry="34" fill="url(#soup)"/>
+  <ellipse cx="260" cy="342" rx="132" ry="34" fill="none" stroke="#F0B95C" stroke-width="3" opacity="0.55"/>
+
+  <!-- noodles -->
+  <g fill="none" stroke="#FFF6D8" stroke-width="12" stroke-linecap="round">
+    <path d="M180 340 q30 -18 60 -6 q30 12 60 4"/>
+    <path d="M190 354 q28 -14 56 -4 q30 12 58 2"/>
+    <path d="M200 326 q28 -14 54 -4 q28 10 56 0"/>
+  </g>
+
+  <!-- toppings -->
+  <ellipse cx="232" cy="332" rx="36" ry="23" fill="#FFF"/>
+  <ellipse cx="232" cy="332" rx="36" ry="23" fill="none" stroke="#EAD7B0" stroke-width="2"/>
+  <circle cx="232" cy="334" r="12" fill="#FFB23E"/>
+  <circle cx="296" cy="346" r="16" fill="#8DBB6A"/>
+  <circle cx="316" cy="328" r="11" fill="#E8581F"/>
+  <g fill="#6FA84C">
+    <rect x="178" y="326" width="6" height="16" rx="3" transform="rotate(-18 181 334)"/>
+    <rect x="188" y="320" width="6" height="16" rx="3" transform="rotate(12 191 328)"/>
+  </g>
+
+  <!-- chopsticks -->
+  <g stroke="#7A4A21" stroke-linecap="round">
+    <line x1="348" y1="208" x2="306" y2="318" stroke-width="13"/>
+    <line x1="382" y1="224" x2="336" y2="318" stroke-width="13"/>
+  </g>
+
+  <!-- floating accents -->
+  <circle cx="92" cy="150" r="12" fill="#F5A623" opacity="0.5"/>
+  <circle cx="432" cy="128" r="10" fill="#E8581F" opacity="0.45"/>
+  <circle cx="452" cy="232" r="7" fill="#F5A623" opacity="0.5"/>
+  <circle cx="78" cy="252" r="8" fill="#FFB23E" opacity="0.5"/>
+  <path d="M420 300 l6 12 12 6 -12 6 -6 12 -6 -12 -12 -6 12 -6 z" fill="#F5A623" opacity="0.7"/>
+  <path d="M112 382 l5 10 10 5 -10 5 -5 10 -5 -10 -10 -5 10 -5 z" fill="#E8581F" opacity="0.6"/>
+</svg>

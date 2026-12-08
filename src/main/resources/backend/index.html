@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瑞吉外卖 - 后台首页</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #f5f5f5; }
+        .topbar {
+            height: 56px;
+            background: #2b3a4a;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+        .topbar .logo { font-size: 17px; }
+        .topbar .right { display: flex; align-items: center; gap: 16px; }
+        .topbar .right span { font-size: 14px; }
+        .topbar .right button {
+            border: none;
+            background: #f6b93b;
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .content { padding: 60px 40px; }
+        .content h1 { color: #333; margin-bottom: 12px; }
+        .content p { color: #666; }
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <span class="logo">瑞吉外卖 · 后台管理系统</span>
+    <div class="right">
+        <span id="userName"></span>
+        <button id="logoutBtn">退 出</button>
+    </div>
+</div>
+<div class="content">
+    <h1>欢迎使用瑞吉外卖后台管理系统</h1>
+    <p>10.3.1 登录管理：员工登录 / 员工退出 功能演示</p>
+</div>
+<script>
+    var userInfo = localStorage.getItem('userInfo');
+    if (!userInfo) {
+        // 未登录直接跳转到登录页面
+        window.location.href = '/backend/page/login/login.html';
+    } else {
+        var user = JSON.parse(userInfo);
+        document.getElementById('userName').textContent = '当前登录：' + (user.name || user.username || '');
+    }
+
+    // 对应PPT中的 logout() 方法：先执行logoutApi()，code为1则清除localStorage并跳转登录页
+    document.getElementById('logoutBtn').addEventListener('click', async function () {
+        var resp = await fetch('/employee/logout', { method: 'POST' });
+        var result = await resp.json();
+        if (result.code === 1) {
+            localStorage.removeItem('userInfo');
+            window.location.href = '/backend/page/login/login.html';
+        }
+    });
+</script>
+</body>
+</html>
