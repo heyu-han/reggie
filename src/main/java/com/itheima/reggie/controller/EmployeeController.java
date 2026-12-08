@@ -2,6 +2,8 @@ package com.itheima.reggie.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.itheima.reggie.common.R;
+import com.itheima.reggie.common.Result;
+import com.itheima.reggie.common.ResultCode;
 import com.itheima.reggie.common.ValidateCodeUtils;
 import com.itheima.reggie.dto.RegisterDto;
 import com.itheima.reggie.entity.Employee;
@@ -36,50 +38,54 @@ public class EmployeeController {
     private LoginFailService loginFailService;
 
     /**
-     * 员工登录（手机号 + 密码）
+     * 员工登录（手机号 + 密码），统一返回 Result 格式
      * 登录失败保护：同一账号5分钟内连续输错密码5次，锁定5分钟；登录成功后清零。
      */
     @PostMapping("/login")
-    public R<Employee> login(HttpServletRequest request, @RequestBody Employee employee) {
-        // 1、将页面提交的密码password进行md5加密处理
+    public Result<Employee> login(HttpServletRequest request, @RequestBody Employee employee) {
+        // 1、校验登录账号（手机号）不能为空
+        if (employee.getPhone() == null || employee.getPhone().trim().isEmpty()) {
+            return Result.error(ResultCode.PARAM_ERROR); // 400
+        }
+        String phone = employee.getPhone().trim();
+
+        // 2、将页面提交的密码password进行md5加密处理
         String password = employee.getPassword();
         password = DigestUtils.md5DigestAsHex(password.getBytes());
 
-        // 2、根据页面提交的手机号phone查询数据库
+        // 3、根据页面提交的手机号phone查询数据库
         LambdaQueryWrapper<Employee> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Employee::getPhone, employee.getPhone());
+        queryWrapper.eq(Employee::getPhone, phone);
         Employee emp = employeeService.getOne(queryWrapper);
 
-        // 3、如果没有查询到则返回登录失败结果
+        // 4、账号不存在，返回登录失败
         if (emp == null) {
-            return R.error("登录失败");
+            return Result.error(ResultCode.LOGIN_ERROR); // 4001
         }
 
-        String phone = employee.getPhone();
-
-        // 4、判断该账号当前是否被锁定
+        // 5、判断该账号当前是否被锁定
         if (loginFailService.isLocked(phone)) {
-            return R.error("账号已锁定，请5分钟后再试");
+            return Result.error(ResultCode.ACCOUNT_LOCKED); // 4002
         }
 
-        // 5、密码比对，不一致则记录失败次数并返回登录失败结果
+        // 6、密码比对，不一致则记录失败次数并返回登录失败
         if (!emp.getPassword().equals(password)) {
             boolean locked = loginFailService.recordFail(phone);
             if (locked) {
-                return R.error("密码连续错误5次，账号已锁定5分钟");
+                return Result.error(ResultCode.ACCOUNT_LOCKED); // 4002
             }
-            return R.error("登录失败，还可尝试" + loginFailService.remainAttempts(phone) + "次");
+            return Result.error(ResultCode.LOGIN_ERROR); // 4001
         }
 
-        // 6、查看员工状态，如果为已禁用状态，则返回员工已禁用结果
+        // 7、查看员工状态，如果为已禁用状态
         if (emp.getStatus() == 0) {
-            return R.error("账号已禁用");
+            return Result.error(ResultCode.ACCOUNT_DISABLED); // 4003
         }
 
-        // 7、登录成功，清零失败次数，将员工id存入Session并返回登录成功结果
+        // 8、登录成功，清零失败次数，将员工id存入Session
         loginFailService.clear(phone);
         request.getSession().setAttribute("employee", emp.getId());
-        return R.success(emp);
+        return Result.success(emp); // 200
     }
 
     /**

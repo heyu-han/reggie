@@ -116,7 +116,7 @@
                 body: JSON.stringify({ phone: phone, password: password })
             });
             var result = await resp.json();
-            if (result.code === 1) {
+            if (result.code === 200) {
                 localStorage.setItem('userInfo', JSON.stringify(result.data));
                 window.location.href = '/backend/index.html';
             } else {
