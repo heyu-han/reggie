@@ -8,12 +8,13 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
 /**
- * 控制台账号查询：项目启动后，可在控制台按菜单操作。
- * 1. 按编号查询账号；2. 列表查询账号（可选姓名/状态）；3. 退出。
+ * 控制台账号管理：项目启动后，可在控制台按菜单操作。
+ * 1. 按编号查询账号；2. 列表查询账号（可选姓名/状态）；3. 批量停用员工；4. 退出。
  * 若运行环境没有控制台输入（如后台/无终端），会自动跳过交互式查询，不影响 Web 服务。
  */
 @Component
@@ -27,7 +28,7 @@ public class ConsoleQueryRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        System.out.println("========== 控制台账号查询 ==========");
+        System.out.println("========== 控制台账号管理 ==========");
         try (Scanner scanner = new Scanner(System.in)) {
             while (true) {
                 printMenu();
@@ -44,13 +45,16 @@ public class ConsoleQueryRunner implements ApplicationRunner {
                         listQuery(scanner);
                         break;
                     case "3":
+                        batchDisable(scanner);
+                        break;
+                    case "4":
                     case "exit":
                     case "quit":
-                        System.out.println("已退出查询，应用即将关闭...");
+                        System.out.println("已退出，应用即将关闭...");
                         System.exit(0);
                         break;
                     default:
-                        System.out.println("请输入 1、2 或 3");
+                        System.out.println("请输入 1、2、3 或 4");
                 }
             }
         }
@@ -60,7 +64,8 @@ public class ConsoleQueryRunner implements ApplicationRunner {
         System.out.println("--------------------------------");
         System.out.println("1. 按编号查询账号");
         System.out.println("2. 列表查询账号（可选姓名/状态）");
-        System.out.println("3. 退出");
+        System.out.println("3. 批量停用员工");
+        System.out.println("4. 退出");
         System.out.print("请输入选项：");
     }
 
@@ -107,5 +112,39 @@ public class ConsoleQueryRunner implements ApplicationRunner {
                     + ", phone=" + e.getPhone()
                     + ", status=" + e.getStatus());
         }
+    }
+
+    private void batchDisable(Scanner scanner) {
+        System.out.print("请输入要停用的账号编号（多个用英文逗号分隔，如 2,3）：");
+        String line = scanner.nextLine().trim();
+        if (line.isEmpty()) {
+            System.out.println("未输入编号。");
+            return;
+        }
+
+        List<Long> ids = new ArrayList<>();
+        for (String part : line.split(",")) {
+            String p = part.trim();
+            if (p.isEmpty()) {
+                continue;
+            }
+            try {
+                ids.add(Long.parseLong(p));
+            } catch (NumberFormatException e) {
+                System.out.println("编号 " + p + " 无效，已忽略。");
+            }
+        }
+
+        if (ids.isEmpty()) {
+            System.out.println("没有有效的编号。");
+            return;
+        }
+
+        employeeService.lambdaUpdate()
+                .set(Employee::getStatus, 0)
+                .in(Employee::getId, ids)
+                .update();
+
+        System.out.println("批量停用完成，已将以下账号置为停用：" + ids);
     }
 }
