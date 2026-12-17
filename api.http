@@ -1,0 +1,51 @@
+### 管理端登录（获取会话 token）
+# @name adminLogin
+POST http://localhost:8080/employee/login
+Content-Type: application/json
+
+{
+  "phone": "13812312312",
+  "password": "123456"
+}
+
+> {%
+    var setCookie = response.headers.valueOf("Set-Cookie");
+    if (setCookie) {
+        // Set-Cookie 形如 "JSESSIONID=xxx; Path=/; HttpOnly"，取第一段作为管理端 token
+        client.global.set("admin_token", setCookie.split(";")[0]);
+        client.log("已登录，管理端 token=" + client.global.get("admin_token"));
+    }
+%}
+
+
+### 1. 按编号查询账号（id=1）
+GET http://localhost:8080/admin/employee/1
+Cookie: {{admin_token}}
+
+
+### 1. 按编号查询账号（不存在的 id，返回 data=null）
+GET http://localhost:8080/admin/employee/999999
+Cookie: {{admin_token}}
+
+
+### 2. 列表查询（不带条件，查全部）
+GET http://localhost:8080/admin/employees
+Cookie: {{admin_token}}
+
+
+### 2. 列表查询（name=管理员 & status=1）
+GET http://localhost:8080/admin/employees?name=管理员&status=1
+Cookie: {{admin_token}}
+
+
+### 2. 列表查询（仅 status=0，查已停用）
+GET http://localhost:8080/admin/employees?status=0
+Cookie: {{admin_token}}
+
+
+### 3. 批量停用（body 为 id 数组）
+PUT http://localhost:8080/admin/employees/disable
+Content-Type: application/json
+Cookie: {{admin_token}}
+
+[2, 3]
